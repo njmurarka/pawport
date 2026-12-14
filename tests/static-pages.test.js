@@ -148,9 +148,13 @@ async function run() {
       await page.goto(BASE + '/ja/');
       await page.waitForSelector('main#app:not([data-prerendered]) .feature-grid');
       check('/ja/: home page in Japanese', (await page.evaluate(() => document.documentElement.lang)) === 'ja' && /[\u3040-\u30ff\u4e00-\u9faf]/.test(await page.locator('main h1').textContent()));
+      // Google ignores the #, so a #/… link that resolves to / tells it the
+      // English page is this one's canonical (it chose / for /ja/, /de/ …).
+      const strayLinks = await page.evaluate(() => [...document.querySelectorAll('a[href*="#/"]')].map((a) => a.href).filter((h) => new URL(h).pathname !== '/ja/'));
+      check('/ja/: every in-app link stays on /ja/', strayLinks.length === 0, strayLinks.join(' '));
       await page.click('.cta-row a.btn-primary');
       await page.waitForSelector('.card[data-question-id]');
-      check('/ja/ "start" button opens the wizard in Japanese', new URL(page.url()).pathname === '/' && (await page.evaluate(() => document.documentElement.lang)) === 'ja', page.url());
+      check('/ja/ "start" button opens the wizard in Japanese', new URL(page.url()).pathname === '/ja/' && (await page.evaluate(() => document.documentElement.lang)) === 'ja', page.url());
       await context.close();
     }
     {

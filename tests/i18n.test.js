@@ -72,7 +72,7 @@ async function run() {
       await page.waitForSelector('.feature-grid');
       const htmlLang = await page.evaluate(() => document.documentElement.lang);
       check(lang + ': <html lang> set', htmlLang === (lang === 'zh' ? 'zh-Hans' : lang), 'got ' + htmlLang);
-      const navHome = (await page.locator('.site-nav a[href="#/home"]').textContent()).trim();
+      const navHome = (await page.locator('.site-nav a[data-i18n="nav.home"]').textContent()).trim();
       check(lang + ': nav is translated', navHome === ov['ui.nav.home'][1], 'got "' + navHome + '"');
       const h1 = (await page.locator('.hero h1').textContent()).trim();
       check(lang + ': home heading is translated', h1 === ov['ui.home.title'][1], 'got "' + h1 + '"');
@@ -155,7 +155,7 @@ async function run() {
       await page.waitForSelector('.feature-grid');
       const h1 = (await page.locator('.hero h1').textContent()).trim();
       check('a translation whose English changed falls back to the new English', h1 === changed, 'got "' + h1 + '"');
-      const nav = (await page.locator('.site-nav a[href="#/home"]').textContent()).trim();
+      const nav = (await page.locator('.site-nav a[data-i18n="nav.home"]').textContent()).trim();
       check('…while unchanged strings stay translated', nav === overlay('de')['ui.nav.home'][1], 'got "' + nav + '"');
       await ctx.close();
     }

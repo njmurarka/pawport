@@ -507,7 +507,15 @@
   function countryPhrase(c) { return LANG === 'en' && c.pageName ? c.pageName : c.name; }
   function routeHref(route) {
     var page = DATA.pages && DATA.pages[route];
-    return page && page.path ? langPrefix(LANG) + page.path : '#/' + route;
+    // In-app routes keep the language's home URL (/ja/#/wizard, not
+    // /#/wizard): Google drops the #, so an unprefixed link would tell it
+    // that every language's home page is the English one at /.
+    return langPrefix(LANG) + (page && page.path ? page.path : '#/' + route);
+  }
+  // The same, for #/… links written elsewhere (the static shell, ui strings).
+  function localizeHashLinks(root) {
+    if (LANG === 'en') return;
+    root.querySelectorAll('a[href^="#/"]').forEach(function (a) { a.setAttribute('href', langPrefix(LANG) + a.getAttribute('href')); });
   }
   function currentRoute() {
     var pageRoute = pageRouteForPath();
@@ -582,6 +590,7 @@
     else if (route === 'countries') renderCountries(app);
     else if (route.indexOf('country/') === 0 && countriesByCode[route.slice(8)]) renderCountry(app, countriesByCode[route.slice(8)]);
     else renderHome(app);
+    localizeHashLinks(app);
     window.scrollTo(0, 0);
     closeMobileNav();
   }
@@ -601,7 +610,7 @@
         '<h1>' + t('home.title') + '</h1>' +
         '<p class="lede">' + t('home.lede') + '</p>' +
         '<div class="cta-row">' +
-          '<a href="#/wizard" class="btn-primary" data-nav>' + t('home.ctaStart') + '</a>' +
+          '<a href="' + routeHref('wizard') + '" class="btn-primary" data-nav>' + t('home.ctaStart') + '</a>' +
           '<a href="' + routeHref('resources') + '" class="btn-secondary" data-nav>' + t('home.ctaFaq') + '</a>' +
         '</div>' +
         '<p class="muted"><button type="button" class="skip-link" id="btnImportHome">' + t('home.import') + '</button></p>' +
@@ -844,7 +853,7 @@
         '<p class="lede">' + t(country.designated ? 'from.ledeDesignated' : 'from.ledeFull', { country: phrase }) + '</p>' +
         '<div class="card guide-cta">' +
           '<p>' + t('from.scratchNote') + '</p>' +
-          '<p><a class="btn-primary" href="#/wizard?country=' + encodeURIComponent(country.code) + '">' + t('nav.build') + '</a></p>' +
+          '<p><a class="btn-primary" href="' + routeHref('wizard') + '?country=' + encodeURIComponent(country.code) + '">' + t('nav.build') + '</a></p>' +
         '</div>' +
         '<div class="section-spacer">' + categoriesHtml + '</div>' +
         officialSourcesHtml() +
@@ -1389,7 +1398,7 @@
           '<h2>' + t('results.emptyTitle') + '</h2>' +
           '<p>' + t('results.emptyBody') + '</p>' +
           '<div class="cta-row" style="justify-content:flex-start;">' +
-            '<a href="#/wizard" class="btn-primary" data-nav>' + t('results.emptyStart') + '</a>' +
+            '<a href="' + routeHref('wizard') + '" class="btn-primary" data-nav>' + t('results.emptyStart') + '</a>' +
             '<button type="button" class="btn-secondary" id="btnImportEmpty">' + t('results.emptyImport') + '</button>' +
           '</div>' +
         '</div>'
@@ -1454,7 +1463,7 @@
         '<button type="button" class="btn-secondary" id="btnPrint">' + t('results.print') + '</button>' +
         '<button type="button" class="btn-secondary" id="btnDownloadPng">' + t('results.png') + '</button>' +
         '<button type="button" class="btn-secondary" id="btnDownloadPdf">' + t('results.pdf') + '</button>' +
-        '<a href="#/wizard" class="btn-secondary" data-nav>' + t('results.edit') + '</a>' +
+        '<a href="' + routeHref('wizard') + '" class="btn-secondary" data-nav>' + t('results.edit') + '</a>' +
         '<button type="button" class="btn-secondary" id="btnExport">' + t('results.export') + '</button>' +
         '<button type="button" class="btn-secondary" id="btnImport">' + t('results.import') + '</button>' +
         '<button type="button" class="btn-secondary" id="btnStartOver">' + t('wiz.startOver') + '</button>' +
@@ -1590,6 +1599,7 @@
     document.querySelectorAll('[data-i18n]').forEach(function (n) { n.innerHTML = t(n.getAttribute('data-i18n')); });
     // Links to pre-rendered pages go straight to the visitor's language version.
     document.querySelectorAll('[data-page-path]').forEach(function (a) { a.setAttribute('href', langPrefix(LANG) + a.getAttribute('data-page-path')); });
+    localizeHashLinks(document);
     document.querySelectorAll('[data-i18n-aria]').forEach(function (n) {
       var v = t(n.getAttribute('data-i18n-aria'));
       n.setAttribute('aria-label', v);

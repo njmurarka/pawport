@@ -102,6 +102,7 @@ function pageHtml(template, page, cap) {
   h = replaceOnce(h, /<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, '', 'JSON-LD block');
   h = replaceOnce(h, /<!-- Shown only without JavaScript[\s\S]*?<\/noscript>\n/, '', 'noscript block');
   // Shell text and links in this page's language, as the app sets them.
+  h = h.replace(/href="#\//g, 'href="' + prefix(page.lang) + '#/');
   h = h.replace(/href="[^"]*"( data-page-path="([^"]*)")/g, (m, attr, p) => 'href="' + prefix(page.lang) + p + '"' + attr);
   h = h.replace(/(<(\w+)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g, (m, open, tag, key, inner, close) =>
     open + (cap.i18n && cap.i18n[key] !== undefined ? cap.i18n[key] : inner) + close);
